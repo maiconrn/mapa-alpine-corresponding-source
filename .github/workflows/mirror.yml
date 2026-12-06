@@ -1,0 +1,22 @@
+name: Mirror verified Alpine sources
+on:
+  push:
+    paths:
+      - '.github/workflows/mirror.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 mirror.py
+      - name: Publish verified source archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create alpine-3.21-x86-mapav1 --draft --title 'Alpine 3.21 x86 corresponding sources' --notes 'Exact Alpine upstream archives and packaging recipes. Original licenses apply. linux-firmware-none is an empty package; unused firmware archive excluded.'
+          gh release upload alpine-3.21-x86-mapav1 release/* --clobber
+          gh release edit alpine-3.21-x86-mapav1 --draft=false
